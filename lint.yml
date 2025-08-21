@@ -1,0 +1,50 @@
+name: Lint (Week 9)
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install linters
+        run: |
+          python -m pip install --upgrade pip
+          pip install flake8 ruff
+
+      
+      # - name: Install project (optional)
+      #   run: |
+      #     pip install -r requirements.txt
+
+      - name: Run Flake8
+        run: |
+          flake8 . \
+            --count \
+            --max-line-length=100 \
+            --show-source \
+            --statistics
+
+      - name: Run Ruff (lint)
+        run: ruff check .
+
+      - name: Run Ruff (format check)
+        run: ruff format --check .
